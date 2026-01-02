@@ -1,0 +1,2 @@
+[console_scripts]
+naiogram = naiogram.cli:main

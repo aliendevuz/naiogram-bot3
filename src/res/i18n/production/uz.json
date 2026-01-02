@@ -1,0 +1,19 @@
+{
+    "home": {
+        "welcome": "Xush kelibsiz",
+        "bye": "Xayr!",
+        "name": "Mening ismim {name}",
+        "price": "Iphone narxi - {price}$"
+    },
+    "welcome": {
+        "welcome": "Xush kelibsiz bizning botimizga!"
+    },
+    "buttons": {
+        "back": "Orqaga",
+        "next": "Keyingi",
+        "cancel": "Bekor qilish",
+        "confirm": "Tasdiqlash",
+        "main_menu": "Asosiy menyu",
+        "settings": "Sozlamalar"
+    }
+}

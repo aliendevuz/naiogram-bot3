@@ -1,0 +1,19 @@
+{
+    "home": {
+        "welcome": "Welcome",
+        "bye": "Xayr!",
+        "name": "Mening ismim {name}",
+        "price": "Iphone narxi - {price}$"
+    },
+    "welcome": {
+        "welcome": "Welcome to our bot!"
+    },
+    "buttons": {
+        "back": "Back",
+        "next": "Next",
+        "cancel": "Cancel",
+        "confirm": "Confirm",
+        "main_menu": "Main Menu",
+        "settings": "Settings"
+    }
+}

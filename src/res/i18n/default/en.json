@@ -1,0 +1,11 @@
+{
+    "home": {
+        "welcome": "Welcome",
+        "bye": "Goodbye!",
+        "name": "My name is {name}",
+        "price": "iPhone price - ${price}"
+    },
+    "welcome": {
+        "welcome": "Welcome to our bot!"
+    }
+}
