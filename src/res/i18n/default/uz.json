@@ -1,4 +1,17 @@
 {
+    "admin": {
+        "home": {
+            "name": "Home",
+            "empty": "Kechirasiz, hozir maxsulotlar qolmagan :(",
+            "products": "Barcha maxsulotlar ro'yxati:",
+            "product": "Maxsulot - {name}, narxi - {price} 💲",
+            "info": "*Qolgan maxsulotlarni ko'rish uchun keyingisi tugmasini bosing*",
+            "product_button": "💠 {name} 💠",
+            "back": "🔙 orqaga",
+            "prev": "⏮️ oldingi",
+            "next": "keyingi ⏭️"
+        }
+    },
     "home": {
         "welcome": "Xush kelibsiz!",
         "bye": "Xayr!",

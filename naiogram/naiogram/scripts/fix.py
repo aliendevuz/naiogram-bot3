@@ -31,12 +31,12 @@ def find_view_pages(base_path: str = "src/view") -> List[Path]:
     return pages
 
 
-def fix_text_calls(content: str, folder_name: str) -> tuple[str, int]:
+def fix_text_calls(content: str, key_prefix: str) -> tuple[str, int]:
     """Add key parameter to Text() calls.
     
     Args:
         content: Original file content
-        folder_name: View folder name (e.g., "home")
+        key_prefix: Key prefix (e.g., "home" or "admin.home")
         
     Returns:
         Tuple of (fixed_content, count_of_changes)
@@ -47,7 +47,7 @@ def fix_text_calls(content: str, folder_name: str) -> tuple[str, int]:
         nonlocal count
         var_name = match.group(1)  # e.g., "_welcome"
         clean_name = var_name.lstrip('_')  # e.g., "welcome"
-        key = f"{folder_name}.{clean_name}"
+        key = f"{key_prefix}.{clean_name}"
         count += 1
         return f'Text({var_name}, key="{key}")'
     
@@ -78,12 +78,12 @@ def extract_activity_classes(content: str) -> List[str]:
     return classes
 
 
-def generate_fixed_file(page_path: Path, folder_name: str) -> tuple[str, int]:
+def generate_fixed_file(page_path: Path, key_prefix: str) -> tuple[str, int]:
     """Generate fixed.py content by adding keys to Text() calls.
     
     Args:
         page_path: Path to original page.py
-        folder_name: View folder name for key generation
+        key_prefix: Key prefix for i18n (e.g., "home" or "admin.home")
         
     Returns:
         Tuple of (generated content, count of changes)
@@ -93,7 +93,7 @@ def generate_fixed_file(page_path: Path, folder_name: str) -> tuple[str, int]:
         content = f.read()
     
     # Fix Text() calls
-    fixed_content, count = fix_text_calls(content, folder_name)
+    fixed_content, count = fix_text_calls(content, key_prefix)
     
     return fixed_content, count
 
@@ -118,6 +118,33 @@ def update_init_file(view_folder: Path, activity_classes: List[str]):
         f.write(import_line)
 
 
+def get_key_prefix_from_path(page_path: Path, base_path: str = "src/view") -> str:
+    """Get key prefix from page path.
+    
+    Converts file path to dot-notation key prefix.
+    
+    Examples:
+        src/view/home/page.py → home
+        src/view/admin/home/page.py → admin.home
+        src/view/admin/settings/user/page.py → admin.settings.user
+    
+    Args:
+        page_path: Path to page.py file
+        base_path: Base view directory path
+        
+    Returns:
+        Dot-notation key prefix
+    """
+    # Get relative path from base
+    rel_path = page_path.parent.relative_to(Path(base_path))
+    
+    # Convert path to dot notation
+    # PosixPath or WindowsPath parts → dot notation
+    key_prefix = ".".join(rel_path.parts)
+    
+    return key_prefix
+
+
 def fix_i18n(base_path: str = "src/view"):
     """Main function to fix all page.py files.
     
@@ -136,10 +163,12 @@ def fix_i18n(base_path: str = "src/view"):
     total_changes = 0
     
     for page_path in pages:
-        # Get folder name (e.g., "home" from "src/view/home/page.py")
-        folder_name = page_path.parent.name
+        # Get key prefix from relative path
+        # e.g., "admin.home" for src/view/admin/home/page.py
+        key_prefix = get_key_prefix_from_path(page_path, base_path)
         
         print(f"Processing: {page_path}")
+        print(f"  Key prefix: {key_prefix}")
         
         # Read original content
         with open(page_path, 'r', encoding='utf-8') as f:
@@ -156,7 +185,7 @@ def fix_i18n(base_path: str = "src/view"):
         print(f"  ✓ Found {len(activity_classes)} Activity class(es): {', '.join(activity_classes)}")
         
         # Generate fixed.py
-        fixed_content, count = generate_fixed_file(page_path, folder_name)
+        fixed_content, count = generate_fixed_file(page_path, key_prefix)
         
         if count == 0:
             print(f"  ⚠️  No Text() calls to fix")
@@ -178,6 +207,7 @@ def fix_i18n(base_path: str = "src/view"):
         print()
     
     print(f"✅ Processed {len(pages)} file(s), {total_changes} Text() call(s) fixed")
+    return len(pages)  # Return number of processed files
 
 
 if __name__ == "__main__":

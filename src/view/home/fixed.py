@@ -1,5 +1,6 @@
 # Home page view for hahaha
 from naiogram.core import Text
+from ....naiogram.naiogram.core.text import Text
 
 _welcome = "Welcome"
 _bye = "Xayr!"

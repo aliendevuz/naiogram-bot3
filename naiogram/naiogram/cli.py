@@ -122,8 +122,34 @@ def main(argv=None):
             from naiogram.scripts.collect import collect_i18n
             try:
                 result = collect_i18n(args.path)
-                total_pages = len(result)
-                total_keys = sum(len(v) for v in result.values())
+                
+                # Count keys recursively
+                def count_keys(d):
+                    count = 0
+                    for v in d.values():
+                        if isinstance(v, dict):
+                            # Check if leaf dict (contains only strings)
+                            if all(not isinstance(val, dict) for val in v.values()):
+                                count += len(v)
+                            else:
+                                count += count_keys(v)
+                    return count
+                
+                # Count pages recursively
+                def count_pages(d):
+                    count = 0
+                    for v in d.values():
+                        if isinstance(v, dict):
+                            # Check if this is a leaf dict (contains only string values)
+                            if all(not isinstance(val, dict) for val in v.values()):
+                                count += 1
+                            else:
+                                count += count_pages(v)
+                    return count
+                
+                total_keys = count_keys(result)
+                total_pages = count_pages(result)
+                
                 print(f"✓ Collected {total_keys} keys from {total_pages} pages")
                 print(f"✓ Wrote src/res/i18n/default/default.json")
                 return 0
@@ -147,8 +173,9 @@ def main(argv=None):
             # Import the fix function
             from naiogram.scripts.fix import fix_i18n
             try:
-                total_fixed = fix_i18n(args.path)
-                print(f"✓ Generated {total_fixed} fixed.py files")
+                num_files = fix_i18n(args.path)
+                if num_files and num_files > 0:
+                    print(f"✓ Processed {num_files} page.py file(s)")
                 return 0
             except Exception as e:
                 print(f"Error fixing i18n: {e}", file=sys.stderr)
